@@ -35,10 +35,22 @@ jobs:
           # 4) Dependency update
           elif grep -qE '^- \[x\] Dependency Update - Does not publish' pr_body.txt; then
             label="dependency-update"
+
+          # 5-7) Boxes that do not publish. These labels are left out of the
+          # release notes (see include-labels in ApolloAutomation/.github).
+          # "other" is created on first use.
+          elif grep -qE '^- \[x\] Other - Does not publish' pr_body.txt; then
+            label="other"
+
+          elif grep -qE '^- \[x\] Website of github readme file update - Does not publish' pr_body.txt; then
+            label="documentation"
+
+          elif grep -qE '^- \[x\] Github workflows - Does not publish' pr_body.txt; then
+            label="github_actions"
           fi
 
           echo "Chosen label: $label"
-          echo "chosen_label=$label" >> $GITHUB_OUTPUT
+          echo "chosen_label=$label" >> "$GITHUB_OUTPUT"
       - name: Apply Single Label
         if: ${{ steps.determine_label.outputs.chosen_label != '' }}
         uses: actions-ecosystem/action-add-labels@18f1af5e3544586314bbe15c0273249c770b2daf # v1.1.3
